@@ -34,10 +34,10 @@ spec:
         - name: SHARDER_API_URL
           value: "http://orchestrator"
         - name: SMTP_HOST
-          value: "smtp.gmail.com"
+          value: 
         - name: SMTP_PORT
-          value: "587"
+          value: 
         - name: SMTP_USER
-          value: "sharderserverx@gmail.com"
+          value: 
         - name: SMTP_PASS
-          value: "follgpatnzqvfgws"
+          value: 
