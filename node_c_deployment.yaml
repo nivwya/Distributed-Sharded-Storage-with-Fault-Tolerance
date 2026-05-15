@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage-node-c-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: storage-node-c
+  template:
+    metadata:
+      labels:
+        app: storage-node-c
+    spec:
+      containers:
+      - name: storage-node
+        image: storage-node-image:v5
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 3000
+        volumeMounts:
+        - mountPath: "/app"
+          name: storage-node-c-storage
+      volumes:
+      - name: storage-node-c-storage
+        persistentVolumeClaim:
+          claimName: node-c-pvc

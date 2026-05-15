@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: node-a-pvc         # The name you will use to reference this in a Pod
+spec:
+  storageClassName: standard  # Optional: specify a StorageClass (e.g., gp2, manual)
+  accessModes:
+    - ReadWriteOnce          # Defines how many nodes can mount the volume
+  resources:
+    requests:
+      storage: 5Gi           # The amount of storage being requested

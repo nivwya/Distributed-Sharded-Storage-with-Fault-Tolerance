@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-server-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-server
+  template:
+    metadata:
+      labels:
+        app: test-server
+    spec:
+      containers:
+      - name: test-server
+        image: auth-server:latest3  # Ensure this matches your 'docker build -t' name
+        imagePullPolicy: Never      # Tells Minikube to use the local image you built
+        ports:
+        - containerPort: 8080
+        env:
+        - name: PORT
+          value: "8080"
+        - name: JWT_SECRET
+          value: "distributed-file-sharding-secret-5stubs-2026"
+        - name: DB_HOST
+          value: "mysql"
+        - name: DB_USER
+          value: "root"
+        - name: DB_PASSWORD
+          value: "YourSecurePassword"
+        - name: DB_NAME
+          value: "test_db"
+        - name: SHARDER_API_URL
+          value: "http://orchestrator"
+        - name: SMTP_HOST
+          value: "smtp.gmail.com"
+        - name: SMTP_PORT
+          value: "587"
+        - name: SMTP_USER
+          value: "sharderserverx@gmail.com"
+        - name: SMTP_PASS
+          value: "follgpatnzqvfgws"

@@ -1,0 +1,7 @@
+curl -X POST http://192.168.49.2:30001/upload \
+  -F "username=Jason" \
+  -F "file=@/home/kruti/Desktop/testfile.txt"
+  
+curl -X POST http://192.168.49.2:30001/upload \
+  -F "username=Jason" \
+  -F "file=@/home/kruti/Desktop/test2.txt"

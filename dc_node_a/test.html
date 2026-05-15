@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storage Node Tester</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1.25rem; margin-bottom: 1rem; }
+    h3 { margin: 0 0 1rem; font-size: 16px; }
+    label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
+    input[type="text"], textarea { width: 100%; box-sizing: border-box; margin-bottom: 12px; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; }
+    textarea { resize: vertical; height: 80px; font-family: monospace; font-size: 13px; }
+    button { padding: 6px 16px; cursor: pointer; }
+    .status { font-size: 13px; padding: 8px 12px; border-radius: 4px; margin-top: 12px; display: none; }
+    .success { background: #eafaf1; color: #1e7e34; display: block; }
+    .error { background: #fdecea; color: #a82a1f; display: block; }
+    .info { background: #e8f0fe; color: #1a56a0; display: block; }
+    #fetched-content { display: none; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h3>Upload a file</h3>
+    <label>Server URL</label>
+    <input type="text" id="upload-url" value="http://localhost:3000/uploadshard" />
+    <label>File name (what to save it as on the server)</label>
+    <input type="text" id="upload-filename" placeholder="e.g. test.txt" />
+    <label>File content (text only for now)</label>
+    <textarea id="upload-content" placeholder="Type or paste the content here..."></textarea>
+    <button onclick="uploadFile()">Upload</button>
+    <div class="status" id="upload-status"></div>
+  </div>
+
+  <div class="card">
+    <h3>Fetch a file</h3>
+    <label>Server URL</label>
+    <input type="text" id="download-url" value="http://localhost:3000/getshard" />
+    <label>File name to fetch</label>
+    <input type="text" id="download-filename" placeholder="e.g. test.txt" />
+    <button onclick="fetchFile()">Fetch</button>
+    <div class="status" id="download-status"></div>
+    <div id="fetched-content">
+      <label>Response from server</label>
+      <textarea id="fetched-text" readonly></textarea>
+    </div>
+  </div>
+
+  <script>
+    async function uploadFile() {
+      const url = document.getElementById("upload-url").value;
+      const file_name = document.getElementById("upload-filename").value.trim();
+      const data = document.getElementById("upload-content").value;
+      const status = document.getElementById("upload-status");
+
+      if (!file_name || !data) {
+        showStatus(status, "error", "Please fill in both the file name and content.");
+        return;
+      }
+
+      try {
+        showStatus(status, "info", "Uploading...");
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file_name, data })
+        });
+        const text = await res.text();
+        if (res.ok) showStatus(status, "success", text);
+        else showStatus(status, "error", "Server error: " + text);
+      } catch (e) {
+        showStatus(status, "error", "Could not reach server. Is it running on port 3000?");
+      }
+    }
+
+    async function fetchFile() {
+      const url = document.getElementById("download-url").value;
+      const file_name = document.getElementById("download-filename").value.trim();
+      const status = document.getElementById("download-status");
+      const fetchedContent = document.getElementById("fetched-content");
+      const fetchedText = document.getElementById("fetched-text");
+
+      if (!file_name) {
+        showStatus(status, "error", "Please enter a file name.");
+        return;
+      }
+
+      try {
+        showStatus(status, "info", "Fetching...");
+        fetchedContent.style.display = "none";
+
+        // Sending file_name in the body to match your req.body.file_name on the server
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file_name })
+        });
+
+        const text = await res.text();
+        if (res.ok) {
+          showStatus(status, "success", "File fetched successfully.");
+          fetchedText.value = text;
+          fetchedContent.style.display = "block";
+        } else {
+          showStatus(status, "error", "Server error: " + text);
+        }
+      } catch (e) {
+        showStatus(status, "error", "Could not reach server. Is it running on port 3000?");
+      }
+    }
+
+    function showStatus(el, type, msg) {
+      el.className = "status " + type;
+      el.textContent = msg;
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage-node-b-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: storage-node-b
+  template:
+    metadata:
+      labels:
+        app: storage-node-b
+    spec:
+      containers:
+      - name: storage-node
+        image: storage-node-image:v5 # Ensure this image is built/tagged locally
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 3000
+        volumeMounts:
+        - mountPath: "/app"
+          name: storage-node-b-storage
+      volumes:
+      - name: storage-node-b-storage
+        persistentVolumeClaim:
+          claimName: node-b-pvc
