@@ -31,3 +31,5 @@ Each storage node stores replica shards from other nodes, allowing file recovery
 
 ## Goal
 To understand the core concepts behind cloud storage systems such as sharding, replication, distributed systems, and fault tolerance.
+
+### Team Memebers: Niveditha, Zalak, Maithreyi, Kruti, Ashmi
